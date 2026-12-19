@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Root bash",
+    "description": "Adds the bash_as_root tool: runs a bash command as root only after the user approves it with their password in the page. The password never enters the session log.",
+    "detail": "docs/DETAIL.md"
+  }
+}

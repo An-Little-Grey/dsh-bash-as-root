@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Terminal with a lock">
+  <rect x="4" y="12" width="56" height="40" rx="8" fill="#1f2937"/>
+  <rect x="4" y="12" width="56" height="9" rx="8" fill="#374151"/>
+  <circle cx="11" cy="16.5" r="1.8" fill="#f59e0b"/>
+  <circle cx="17" cy="16.5" r="1.8" fill="#e5e7eb"/>
+  <path d="M12 31l6 4-6 4" stroke="#7dd3fc" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="23" y="30" width="13" height="2.4" rx="1.2" fill="#7dd3fc"/>
+  <g transform="translate(38 26)">
+    <rect x="0" y="7" width="16" height="12" rx="3" fill="#f59e0b"/>
+    <path d="M3.6 7V4.8a4.4 4.4 0 0 1 8.8 0V7" stroke="#f59e0b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="8" cy="13" r="1.8" fill="#1f2937"/>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Install ...
+        2. Call bash_as_root with ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH version
+      placeholder: 0.3.0-rc.2
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and sudo version
+      placeholder: Ubuntu 24.04, sudo 1.9.15p5
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Remove anything sensitive first — never past a real password.
+      render: shell

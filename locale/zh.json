@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Root 权限 bash",
+    "description": "提供 bash_as_root 工具：只有在用户在页面里输入密码并批准后，才以 root 身份执行 bash 命令。密码不会写入会话记录。",
+    "detail": "docs/DETAIL.md"
+  }
+}

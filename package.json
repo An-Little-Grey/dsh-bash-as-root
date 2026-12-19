@@ -1,0 +1,63 @@
+{
+  "name": "dsh-bash-as-root",
+  "version": "1.0.0",
+  "description": "Root-only bash execution that asks the user for approval and a password on every call.",
+  "license": "MIT",
+  "author": "An-Little-Grey",
+  "type": "module",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "bash",
+    "sudo",
+    "root"
+  ],
+  "homepage": "https://github.com/An-Little-Grey/dsh-bash-as-root#readme",
+  "bugs": {
+    "url": "https://github.com/An-Little-Grey/dsh-bash-as-root/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/An-Little-Grey/dsh-bash-as-root.git"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "scripts",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}
