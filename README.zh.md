@@ -2,6 +2,10 @@
 
 [English](README.md) | 简体中文
 
+[![Check](https://github.com/An-Little-Grey/dsh-bash-as-root/actions/workflows/check.yml/badge.svg)](https://github.com/An-Little-Grey/dsh-bash-as-root/actions/workflows/check.yml)
+[![Release](https://img.shields.io/github/v/release/An-Little-Grey/dsh-bash-as-root)](https://github.com/An-Little-Grey/dsh-bash-as-root/releases)
+[![License](https://img.shields.io/github/license/An-Little-Grey/dsh-bash-as-root)](LICENSE)
+
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的一个插件：新增工具 `bash_as_root`，只有在用户在 Web GUI 里输入 sudo 密码并批准后，才以 root 身份执行一条 bash 命令。
 
 每次调用都会在页面里弹出确认卡片，显示命令、模型说明的提权理由，以及一个密码输入框。密码先用 `sudo -S -p '' -v` 验证，且只用于这一次调用——不会写入会话记录、模型上下文或命令行。

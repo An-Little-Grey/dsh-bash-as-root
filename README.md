@@ -2,6 +2,10 @@
 
 English | [简体中文](README.zh.md)
 
+[![Check](https://github.com/An-Little-Grey/dsh-bash-as-root/actions/workflows/check.yml/badge.svg)](https://github.com/An-Little-Grey/dsh-bash-as-root/actions/workflows/check.yml)
+[![Release](https://img.shields.io/github/v/release/An-Little-Grey/dsh-bash-as-root)](https://github.com/An-Little-Grey/dsh-bash-as-root/releases)
+[![License](https://img.shields.io/github/license/An-Little-Grey/dsh-bash-as-root)](LICENSE)
+
 A [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) plugin that adds one tool, `bash_as_root`: it runs a bash command as root only after the user approves it in the Web GUI with their sudo password.
 
 Every call raises an in-page prompt showing the command, the model's reason for needing root, and a password field. The password is checked with `sudo -S -p '' -v` and is used only for that one call — it never enters the session log, the model context, or the command line.
