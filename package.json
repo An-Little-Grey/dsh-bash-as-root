@@ -1,6 +1,6 @@
 {
   "name": "dsh-bash-as-root",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Root-only bash execution that asks the user for approval and a password on every call.",
   "license": "MIT",
   "author": "An-Little-Grey",
@@ -22,7 +22,7 @@
     "url": "git+https://github.com/An-Little-Grey/dsh-bash-as-root.git"
   },
   "engines": {
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.4.0-rc.1"
   },
   "scripts": {
     "check": "node scripts/check.mjs"

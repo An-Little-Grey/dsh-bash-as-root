@@ -1,6 +1,6 @@
 # Root bash
 
-Adds one tool, `bash_as_root`, that runs a bash command as root after the person approves it in the page with their sudo password. Requires DeepSeek Harness `^0.3.0-rc.2`.
+Adds one tool, `bash_as_root`, that runs a bash command as root after the person approves it in the page with their sudo password. Requires DeepSeek Harness `^0.4.0-rc.1`.
 
 ## Behaviour
 

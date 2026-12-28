@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] — 2026-12-28
+
+- Support DSH `0.4.0-rc.1`: raise `engines.dsh` to `^0.4.0-rc.1`.
+- Checked against DSH `0.4.0-rc.1`: the Host services and client slot the
+  plugin uses keep the same contracts.
+
 ## [1.0.0] — 2026-12-19
 
 First public release.
@@ -18,3 +24,4 @@ First public release.
 - Configurable `approvalTimeoutMs` and `maxPasswordAttempts`.
 
 [1.0.0]: https://github.com/An-Little-Grey/dsh-bash-as-root/releases/tag/v1.0.0
+[1.0.1]: https://github.com/An-Little-Grey/dsh-bash-as-root/releases/tag/v1.0.1

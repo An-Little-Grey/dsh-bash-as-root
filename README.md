@@ -22,7 +22,7 @@ Every call raises an in-page prompt showing the command, the model's reason for 
 
 ## Requirements
 
-- DSH `^0.3.0-rc.2` (declared in `engines.dsh`).
+- DSH `^0.4.0-rc.1` (declared in `engines.dsh`).
 - Linux or macOS with a password-prompting `sudo`.
 - A DSH Web GUI page open while the tool is called — the prompt is an in-page overlay connected over server-sent events (SSE).
 

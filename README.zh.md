@@ -22,7 +22,7 @@
 
 ## 要求
 
-- DSH `^0.3.0-rc.2`（见 `engines.dsh`）。
+- DSH `^0.4.0-rc.1`（见 `engines.dsh`）。
 - Linux 或 macOS，`sudo` 需要输入密码。
 - 调用时 DSH Web GUI 页面需处于打开状态——确认卡片是通过服务器发送事件（SSE）连接的页面浮层。
 
