@@ -1,6 +1,6 @@
 # Root bash
 
-Adds one tool, `bash_as_root`, that runs a bash command as root after the person approves it in the page with their sudo password. Requires DeepSeek Harness `^0.4.0-rc.1`.
+Adds one tool, `bash_as_root`, that runs a bash command as root after the person approves it in the Web GUI or DSH Desktop app with their sudo password. Requires DeepSeek Harness `^0.4.0-rc.1`.
 
 ## Behaviour
 
@@ -11,7 +11,7 @@ Adds one tool, `bash_as_root`, that runs a bash command as root after the person
 - In a confining file policy (`workspace-write` or `read-only`), an approved call runs with the file sandbox lifted for that one command: the prompt shows a warning line naming the policy, and after 允许 the command executes as root under `danger-full-access`. The escalation applies only to this call.
 - A call waits for a decision for `approvalTimeoutMs` and then fails closed. Closing the page or cancelling the call also ends it.
 - The password travels only on the decision request inside this process, lives in memory until the command settles, and never enters the Session log, the model context, or the command line.
-- The plugin's own HTTP routes answer the Web GUI page only: a request without a same-origin `Sec-Fetch-Site` or a loopback origin of this listener is refused, and the decision route additionally requires `application/json` and the per-request nonce.
+- The plugin's own HTTP routes require an authenticated DSH page session: a Web GUI browser Cookie or the Desktop app's private credential, checked with DSH's Host/Origin request-trust policy. The decision route additionally requires `application/json` and the per-request nonce.
 
 ## Limitations
 

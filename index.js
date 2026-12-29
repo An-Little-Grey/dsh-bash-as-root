@@ -3,7 +3,7 @@
  *
  * Registers one tool, `bash_as_root`, that runs a bash command as root only
  * after the person answers an in-page prompt with a password. The prompt travels
- * over a same-origin SSE channel owned by this plugin; the password travels only
+ * over an authenticated page SSE channel owned by this plugin; the password travels only
  * on the decision POST and lives in this process's memory until the command
  * settles. Nothing about the password enters the Session log or the model
  * context, and no `DSH_*` or session event is written for it.
@@ -141,8 +141,8 @@ export function apply(ctx, rawConfig) {
   const pending = new Map()
   /** Live SSE responses held open for this page. */
   const subscribers = new Set()
-  /** Connection facts for the diagnostic route. */
-  const stats = { eventsRefused: 0, eventsAccepted: 0, lastRefusal: undefined }
+  /** Number of SSE page connections accepted since this plugin mounted. */
+  let eventsAccepted = 0
 
   /** Broadcast one event to every open page. */
   const broadcast = (event, payload) => {
@@ -298,41 +298,8 @@ export function apply(ctx, rawConfig) {
     entry.answer = undefined
   }
 
-  /**
-   * Accept only requests a page of this Web GUI made. The routes are served on
-   * the loopback listener, but that listener is reachable by any local process,
-   * so a same-origin or same-site browser fetch is the admission check a
-   * command preview and a password must not skip. A plain `curl` is refused.
-   */
-  const isPageRequest = (req) => {
-    const site = req.headers['sec-fetch-site']
-    if (typeof site === 'string' && site !== 'same-origin' && site !== 'same-site') return false
-    const origin = req.headers.origin
-    let port
-    try {
-      port = ctx.webServer.port
-    } catch {
-      port = undefined
-    }
-    if (typeof origin === 'string' && origin.length > 0) {
-      try {
-        const url = new URL(origin)
-        const loopback = url.hostname === '127.0.0.1' || url.hostname === 'localhost'
-          || url.hostname === '[::1]' || url.hostname === '::1'
-        return loopback && port !== undefined && Number(url.port) === port
-      } catch {
-        return false
-      }
-    }
-    return typeof site === 'string'
-  }
-
   /** Report whether a page is actually listening, for diagnosing a silent prompt. */
   const onStatus = (req, res) => {
-    if (!isPageRequest(req)) {
-      replyJson(res, 403, { error: 'this route only answers the Web GUI page' })
-      return
-    }
     replyJson(res, 200, {
       subscribers: subscribers.size,
       pending: [...pending.values()].map(entry => ({
@@ -340,24 +307,12 @@ export function apply(ctx, rawConfig) {
         waiting: typeof entry.answer === 'function',
         attempt: entry.attempt,
       })),
-      eventsAccepted: stats.eventsAccepted,
-      eventsRefused: stats.eventsRefused,
-      lastRefusal: stats.lastRefusal ?? null,
+      eventsAccepted,
     })
   }
 
   /** Serve the page's long-lived SSE channel. */
   const onEvents = (req, res) => {
-    if (!isPageRequest(req)) {
-      stats.eventsRefused += 1
-      stats.lastRefusal = {
-        at: new Date().toISOString(),
-        origin: String(req.headers.origin ?? ''),
-        site: String(req.headers['sec-fetch-site'] ?? ''),
-      }
-      replyJson(res, 403, { error: 'this route only answers the Web GUI page' })
-      return
-    }
     if (req.method !== 'GET') {
       replyJson(res, 405, { error: 'method not allowed' })
       return
@@ -371,7 +326,7 @@ export function apply(ctx, rawConfig) {
     })
     res.write(': connected\n\n')
     subscribers.add(res)
-    stats.eventsAccepted += 1
+    eventsAccepted += 1
     for (const entry of pending.values()) {
       if (typeof entry.answer === 'function') {
         try {
@@ -401,10 +356,6 @@ export function apply(ctx, rawConfig) {
   /** Accept one decision, or one fresh password after a rejected attempt. */
   const onDecide = async (req, res) => {
     try {
-      if (!isPageRequest(req)) {
-        replyJson(res, 403, { error: 'this route only answers the Web GUI page' })
-        return
-      }
       if (req.method !== 'POST') {
         replyJson(res, 405, { error: 'method not allowed' })
         return
@@ -566,8 +517,8 @@ export function apply(ctx, rawConfig) {
           entry.attempt = attempt
           broadcast('pending', pendingPayload(entry))
           if (subscribers.size === 0 && !(await waitForSubscriber(exec.signal))) {
-            throw new Error('bash_as_root: no approval prompt is connected to the Web GUI page, '
-              + 'so the command was not run. Open or reload the Web GUI page and try again.')
+            throw new Error('bash_as_root: no approval prompt is connected to the DSH page or Desktop window, '
+              + 'so the command was not run. Open or reload it and try again.')
           }
           const decision = await waitForDecision(entry, exec.signal)
           if (decision.kind === 'aborted') throw abortError()
@@ -601,11 +552,12 @@ export function apply(ctx, rawConfig) {
     },
   }
 
-  // Routes are anonymous because the page reaches them without an API Peer;
-  // they admit themselves through isPageRequest. Since DSH 0.3.0-rc.2 a route
-  // without `auth` defaults to `required`, which answers every page request
-  // with 401 before this handler runs.
-  const routeAuth = 'anonymous'
+  // Require an authenticated DSH page session. WebServer/Connection applies
+  // the Host/Origin request-trust policy and authenticates either a browser
+  // Cookie or the Desktop app's private session credential (which the Desktop
+  // proxy attaches while stripping Origin and Sec-Fetch-Site from the page
+  // request). A plain local `curl` without a valid credential is refused.
+  const routeAuth = 'required'
   ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: EVENTS_PATH, handler: onEvents, auth: routeAuth }), 'bash-as-root: events route')
   ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: DECIDE_PATH, handler: onDecide, auth: routeAuth }), 'bash-as-root: decision route')
   ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: STATUS_PATH, handler: onStatus, auth: routeAuth }), 'bash-as-root: status route')

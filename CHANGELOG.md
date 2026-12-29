@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] — 2026-12-29
+
+- Support the DSH Desktop app: require an authenticated DSH page session on the
+  plugin's routes, accepting both Web GUI browser Cookies and the Desktop app's
+  private session credential while applying DSH's Host/Origin request-trust
+  policy.
+- Reconnect the overlay SSE stream after a fatal connection error (for example
+  while the Host plugin or profile is reloading).
+
 ## [1.0.1] — 2026-12-28
 
 - Support DSH `0.4.0-rc.1`: raise `engines.dsh` to `^0.4.0-rc.1`.
@@ -25,3 +34,4 @@ First public release.
 
 [1.0.0]: https://github.com/An-Little-Grey/dsh-bash-as-root/releases/tag/v1.0.0
 [1.0.1]: https://github.com/An-Little-Grey/dsh-bash-as-root/releases/tag/v1.0.1
+[1.0.2]: https://github.com/An-Little-Grey/dsh-bash-as-root/releases/tag/v1.0.2

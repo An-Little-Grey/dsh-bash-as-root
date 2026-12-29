@@ -190,7 +190,9 @@ window.__ModuleLoader__.load({
       var setError = errorState[1]
 
       useEffect(function () {
-        var source = new EventSource(EVENTS_PATH)
+        var source
+        var retryTimer
+        var disposed = false
         function upsert(requestId, patch) {
           setQueue(function (current) {
             var index = -1
@@ -231,11 +233,34 @@ window.__ModuleLoader__.load({
           setBusy(false)
           setError('')
         }
-        source.addEventListener('pending', onPending)
-        source.addEventListener('running', onRunning)
-        source.addEventListener('password-rejected', onRejected)
-        source.addEventListener('resolved', onResolved)
-        return function () { source.close() }
+        function connect() {
+          if (disposed) return
+          var next = new EventSource(EVENTS_PATH)
+          source = next
+          next.addEventListener('pending', onPending)
+          next.addEventListener('running', onRunning)
+          next.addEventListener('password-rejected', onRejected)
+          next.addEventListener('resolved', onResolved)
+          // A transient drop reconnects inside EventSource itself. A fatal HTTP
+          // failure (for example while the Host plugin is reloading) closes it
+          // permanently, so open a fresh stream after a short pause.
+          next.onerror = function () {
+            if (disposed || next.readyState !== 2) return
+            next.close()
+            if (source === next) source = undefined
+            if (retryTimer !== undefined) return
+            retryTimer = setTimeout(function () {
+              retryTimer = undefined
+              connect()
+            }, 3000)
+          }
+        }
+        connect()
+        return function () {
+          disposed = true
+          if (retryTimer !== undefined) clearTimeout(retryTimer)
+          if (source) source.close()
+        }
       }, [])
 
       // A request whose decision is already accepted is executing, not waiting

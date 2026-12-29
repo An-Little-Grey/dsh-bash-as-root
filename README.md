@@ -6,7 +6,7 @@ English | [简体中文](README.zh.md)
 [![Release](https://img.shields.io/github/v/release/An-Little-Grey/dsh-bash-as-root)](https://github.com/An-Little-Grey/dsh-bash-as-root/releases)
 [![License](https://img.shields.io/github/license/An-Little-Grey/dsh-bash-as-root)](LICENSE)
 
-A [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) plugin that adds one tool, `bash_as_root`: it runs a bash command as root only after the user approves it in the Web GUI with their sudo password.
+A [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) plugin that adds one tool, `bash_as_root`: it runs a bash command as root only after the user approves it in the Web GUI or the DSH Desktop app with their sudo password.
 
 Every call raises an in-page prompt showing the command, the model's reason for needing root, and a password field. The password is checked with `sudo -S -p '' -v` and is used only for that one call — it never enters the session log, the model context, or the command line.
 
@@ -18,21 +18,23 @@ Every call raises an in-page prompt showing the command, the model's reason for 
 - **The prompt closes as soon as the decision is accepted**, so a long command never leaves a dialog sitting on screen; its output arrives when the command finishes.
 - **Confining file policy is acknowledged.** In `workspace-write` or `read-only` mode the prompt shows a warning naming the policy; after approval the command runs with the file sandbox lifted for that one call (`danger-full-access`).
 - **Times out closed.** A call waits `approvalTimeoutMs` for a decision, then fails without running anything.
-- **Local-only HTTP surface.** The plugin's own routes answer only same-origin page requests, and the decision route also requires `application/json` and the per-request nonce.
+- **Page-only HTTP surface.** The plugin's routes require an authenticated DSH page session (a Web GUI Cookie or the Desktop app's private credential) and follow DSH's Host/Origin request-trust policy; the decision route also requires `application/json` and the per-request nonce.
 
 ## Requirements
 
 - DSH `^0.4.0-rc.1` (declared in `engines.dsh`).
 - Linux or macOS with a password-prompting `sudo`.
-- A DSH Web GUI page open while the tool is called — the prompt is an in-page overlay connected over server-sent events (SSE).
+- A DSH Web GUI page or Desktop window open while the tool is called — the prompt is an in-page overlay connected over server-sent events (SSE).
 
 ## Installation
 
-From GitHub (no build step — this package is plain JavaScript with no dependencies):
+From GitHub (no build step — this package is plain JavaScript with no dependencies). Use the `web` profile for `dsh web`, or the `desktop` profile for the DSH Desktop app:
 
 ```sh
 dsh plugin --profile web add github:An-Little-Grey/dsh-bash-as-root
 ```
+
+For DSH Desktop, install the same bundle into the `desktop` profile (`dsh plugin --profile desktop add github:An-Little-Grey/dsh-bash-as-root`) or add the local directory from **Plugins**.
 
 Use `github:An-Little-Grey/dsh-bash-as-root#<commit-sha>` to pin a commit. Then start (or restart) the profile and open the Web GUI:
 
@@ -46,7 +48,7 @@ From a local checkout:
 dsh plugin --profile web add ./dsh-bash-as-root
 ```
 
-After installation, check **Plugins** in the Web GUI: the bundle appears as **Root bash** with its detail page (`docs/DETAIL.md`). If the page was already open, reload it so the overlay's event stream reconnects.
+After installation, check **Plugins**: the bundle appears as **Root bash** with its detail page (`docs/DETAIL.md`). If the page or Desktop window was already open, reload it so the overlay's event stream reconnects.
 
 To uninstall:
 
@@ -73,7 +75,7 @@ To change the configuration in the profile's own `cordis.patch.yml` (a row overr
 ## How it works
 
 1. The agent calls `bash_as_root` with `command` and a `description` (the reason it needs root, shown as the prompt's title), plus optional `workdir` and `timeoutMs`.
-2. The host half emits a `pending` event on its same-origin SSE endpoint `/plugin/bash-as-root/events`.
+2. The host half emits a `pending` event on its SSE endpoint `/plugin/bash-as-root/events` (same-origin in the Web GUI, proxied through the Desktop app's authenticated carrier).
 3. The page overlay shows the command, reason, working directory and password field, with **Allow** and **Don't allow**.
 4. On **Allow**, the host checks the password with `sudo -S -p '' -v`. A rejected password asks again (up to two times by default).
 5. On success it runs `sudo -S -p '' bash -c '<command>'` through the session's normal shell executor, so cwd, timeout, output caps, spill files and cancellation keep their usual behaviour.
@@ -86,14 +88,14 @@ This is a human-approval interface, not a security boundary. Before installing, 
 - Real authority comes from sudoers. A `NOPASSWD` entry, or a valid sudo timestamp cache, can let a matching command through without the password being checked. The password still has to be entered and approved here, but it is not verified in that case.
 - A confining file policy cannot contain a root command: the sandbox's `no_new_privs` flag and uid mapping make sudo refuse to run. That is why an approved call in a confining mode is escalated to `danger-full-access` — the prompt says so before the password is asked.
 - The password travels only on the decision POST inside this process, lives in memory until the command settles, and never enters the session log, the model context, or the command line.
-- The plugin's HTTP routes refuse requests without a same-origin `Sec-Fetch-Site` or loopback origin; the decision route additionally requires `application/json` and the per-request nonce.
+- The plugin's HTTP routes require an authenticated DSH page session (browser Cookie or Desktop app credential) and go through DSH's Host/Origin request-trust policy; the decision route additionally requires `application/json` and the per-request nonce.
 - Nothing stops the model from trying `sudo` through the ordinary `bash` tool. That attempt cannot obtain a password, so it fails — but it may already have run the non-sudo part of the command.
 
 ## Limitations
 
 - The command's stdin is consumed by sudo, so a command that reads stdin sees an empty stream. Use heredocs or file input instead.
 - This is a sudo-invoked, non-login shell, not a login root shell: `/etc/profile` is not read, `PATH` is only sudo's `secure_path`, and stdin is empty.
-- A call needs a connected Web GUI page. If no page is subscribed within 5 seconds, the call fails with a message telling the user to open or reload the page.
+- A call needs a connected Web GUI page or Desktop window. If no page is subscribed within 5 seconds, the call fails with a message telling the user to open or reload it.
 - Requires `sudo`; Windows is not supported.
 
 ## Development
